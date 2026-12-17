@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "chatbar.mixin",
+  "client": ["InputMixin", "MessagesMixin", "SuggestionsMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "chatbar",
+  "name": "chatbar",
+  "version": "1.0.0",
+  "description": "Drag the chat input above your keyboard and choose where messages appear.",
+  "environment": "client",
+  "entrypoints": {"modmenu": ["chatbar.Menu"]},
+  "mixins": ["chatbar.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.0", "minecraft": "26.2"},
+  "suggests": {"modmenu": "*"}
+}
