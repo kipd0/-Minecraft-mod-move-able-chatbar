@@ -36,13 +36,15 @@ for lib in game['libraries']:
     if name in ('brigadier', 'datafixerupper', 'joml', 'slf4j-api', 'gson', 'guava', 'authlib', 'jspecify'):
         artifact = lib['downloads']['artifact']
         libs.append(download(name + '.jar', artifact['url'], artifact['sha1']))
-fabric = 'https://maven.fabricmc.net/net/fabricmc/'
+runtime = libs.copy()
 profile = json.loads(download('loader.json', f'https://meta.fabricmc.net/v2/versions/loader/{version}/0.20.1/profile/json').read_text())
 for lib in profile['libraries']:
     group, name, release = lib['name'].split(':')
-    if name in ('fabric-loader', 'sponge-mixin'):
-        url = f'{fabric}{name}/{release}/{name}-{release}.jar'
-        libs.append(download(name + '.jar', url, lib.get('sha1')))
+    if group == 'org.ow2.asm' or name in ('fabric-loader', 'sponge-mixin'):
+        url = lib['url'] + group.replace('.', '/') + f'/{name}/{release}/{name}-{release}.jar'
+        dep = download(name + '.jar', url, lib.get('sha1'))
+        runtime.append(dep)
+        libs.append(dep)
 mod = json.loads(download('menu.json', 'https://api.modrinth.com/v2/project/modmenu/version').read_text())
 file = next(x for x in mod if x['version_number'] == menu)['files'][0]
 libs.append(download('modmenu.jar', file['url'], file['hashes']['sha1']))
@@ -74,4 +76,13 @@ output = root / f'chatbar-{version}.jar'
 subprocess.run(['jar', 'cf', root / 'named.jar' if old else output, '-C', classes, '.'], check=True)
 if old:
     remap(root / 'named.jar', output, 'named', 'intermediary', libs[0], '--mixin')
+    runtime.append(cache / 'intermediary.jar')
+smoke = root / 'smoke'
+mods = smoke / 'mods'
+mods.mkdir(parents=True, exist_ok=True)
+shutil.copy(output, mods)
+runner = root / 'runner'
+subprocess.run(['javac', '-cp', cache / 'fabric-loader.jar', '-d', runner, 'test/Smoke.java'], check=True)
+cp = os.pathsep.join(str(p.resolve()) for p in [runner, *runtime])
+subprocess.run(['java', '-cp', cp, 'Smoke', version], cwd=smoke, check=True)
 print(output)

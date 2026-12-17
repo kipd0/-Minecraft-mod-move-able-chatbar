@@ -33,6 +33,7 @@ def adapt(version, source):
                 .replace('g.centeredText(', 'g.drawCenteredString(').replace('g.text(', 'g.drawString(')
                 .replace('minecraft.gui.setScreen', 'minecraft.setScreen')
                 .replace('getInstance().gui.screen()', 'getInstance().screen'))
+        code = code.replace('render(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V', 'render')
         if version == '1.21.4':
             code = (code.replace('import net.minecraft.client.input.MouseButtonEvent;', '')
                     .replace('MouseButtonEvent event, boolean twice', 'MouseButtonEvent event')

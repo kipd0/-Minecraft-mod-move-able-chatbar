@@ -24,7 +24,7 @@ abstract class MessagesMixin {
     }
 
     // Both rendering and clickable text collection use this margin.
-    @ModifyConstant(method = "extractRenderState", constant = @Constant(intValue = 40))
+    @ModifyConstant(method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V", constant = @Constant(intValue = 40))
     private int chatbar$margin(int original) {
         if (!isChatFocused()) return original;
         int height = Minecraft.getInstance().gui.screen().height;
