@@ -1,6 +1,6 @@
 # chatbar
 
-Client-side Fabric mod for Minecraft Java 26.2, 26.3 and 26.4. Install Fabric Loader, Mod Menu and its dependencies, then put the matching chatbar jar in your mods folder.
+Client-side Fabric mod for Minecraft Java 1.21.4, 1.21.11, 26.2, 26.3 and 26.4. Install Fabric Loader, Mod Menu and its dependencies, then put the matching chatbar jar in your mods folder.
 
 Open **Mods → chatbar → Configure → Edit position**. Drag the full-width bar up or down. Esc saves and returns to settings. Toggle messages above or below the bar, then click Done. Reset restores 48% height and messages above. No keybind is registered.
 

@@ -8,7 +8,8 @@ import subprocess
 import sys
 
 version = sys.argv[1] if len(sys.argv) > 1 else '26.2'
-menus = {'26.2': '20.0.5', '26.3': '21.0.3', '26.4': '22.0.0-rc.1'}
+menus = {'26.2': '20.0.5', '26.3': '21.0.3', '26.4': '22.0.0-rc.1',
+         '1.21.4': '13.0.4', '1.21.11': '17.0.1'}
 menu = menus[version]
 root = Path('build') / version
 cache = root / 'deps'
@@ -59,11 +60,18 @@ shutil.copytree('src', source, dirs_exist_ok=True)
 ui = source / 'chatbar/Menu.java'
 if version == '26.4':
     ui.write_text(ui.read_text().replace(', int x, int y, float tick', '').replace('g, x, y, tick', 'g'))
+old = version.startswith('1.')
+if old:
+    import legacy
+    remap = legacy.prepare(version, cache, game, download, libs)
+    legacy.adapt(version, source)
 sources = list(source.rglob('*.java'))
 subprocess.run(['javac', '-proc:none', '--release', str(game['javaVersion']['majorVersion']),
                 '-cp', os.pathsep.join(map(str, libs)), '-d', classes, *sources], check=True)
 subprocess.run(['javac', '-cp', classes, '-d', root, 'test/LayoutTest.java'], check=True)
 subprocess.run(['java', '-ea', '-cp', os.pathsep.join(map(str, [root, classes])), 'chatbar.LayoutTest'], check=True)
 output = root / f'chatbar-{version}.jar'
-subprocess.run(['jar', 'cf', output, '-C', classes, '.'], check=True)
+subprocess.run(['jar', 'cf', root / 'named.jar' if old else output, '-C', classes, '.'], check=True)
+if old:
+    remap(root / 'named.jar', output, 'named', 'intermediary', libs[0], '--mixin')
 print(output)
