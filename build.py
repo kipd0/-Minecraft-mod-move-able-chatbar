@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 version = sys.argv[1] if len(sys.argv) > 1 else '26.2'
-menus = {'26.2': '20.0.5'}
+menus = {'26.2': '20.0.5', '26.3': '21.0.3', '26.4': '22.0.0-rc.1'}
 menu = menus[version]
 root = Path('build') / version
 cache = root / 'deps'
@@ -54,7 +54,12 @@ metadata = classes / 'fabric.mod.json'
 data = json.loads(metadata.read_text())
 data['depends']['minecraft'] = version
 metadata.write_text(json.dumps(data, indent=2))
-sources = list(Path('src').rglob('*.java'))
+source = root / 'src'
+shutil.copytree('src', source, dirs_exist_ok=True)
+ui = source / 'chatbar/Menu.java'
+if version == '26.4':
+    ui.write_text(ui.read_text().replace(', int x, int y, float tick', '').replace('g, x, y, tick', 'g'))
+sources = list(source.rglob('*.java'))
 subprocess.run(['javac', '-proc:none', '--release', str(game['javaVersion']['majorVersion']),
                 '-cp', os.pathsep.join(map(str, libs)), '-d', classes, *sources], check=True)
 subprocess.run(['javac', '-cp', classes, '-d', root, 'test/LayoutTest.java'], check=True)
